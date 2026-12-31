@@ -62,22 +62,46 @@ window.NY2027 = window.NY2027 || {};
     }, { passive: true });
 
     if (menuBtn && drawer) {
-      menuBtn.addEventListener('click', () => {
-        const open = drawer.classList.toggle('open');
+      const setMenu = (open) => {
+        drawer.classList.toggle('open', open);
+        drawer.setAttribute('aria-hidden', String(!open));
         menuBtn.setAttribute('aria-expanded', String(open));
-      });
+        menuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+      };
+      const closeMenu = () => setMenu(false);
+      const isOpen = () => drawer.classList.contains('open');
+
+      menuBtn.addEventListener('click', () => setMenu(!isOpen()));
       drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          drawer.classList.remove('open');
-          menuBtn.setAttribute('aria-expanded', 'false');
+        link.addEventListener('click', closeMenu);
+      });
+      drawer.querySelectorAll('[data-nav-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeMenu();
+          const target = document.getElementById(btn.getAttribute('data-nav-action'));
+          if (target) target.click();
         });
+      });
+      document.addEventListener('click', (event) => {
+        if (isOpen() && !drawer.contains(event.target) && !menuBtn.contains(event.target)) {
+          closeMenu();
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isOpen()) {
+          closeMenu();
+          menuBtn.focus();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 960 && isOpen()) closeMenu();
       });
     }
   }
 
   function initSectionSpy() {
     const breadcrumbCurrent = document.getElementById('breadcrumb-current');
-    const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+    const navLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-nav-drawer a[href^="#"]');
     const sections = Array.from(document.querySelectorAll('main section[id], #top[id]'));
     if (!('IntersectionObserver' in window) || !sections.length) return;
 

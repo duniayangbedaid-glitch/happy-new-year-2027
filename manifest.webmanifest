@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Happy New Year 2027 — Midnight Luxury",
+  "short_name": "NY 2027",
+  "description": "Perayaan Tahun Baru 2027 interaktif dengan kembang api, studio kartu harapan PNG, pelacak resolusi, kapsul waktu, dan jam dunia.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

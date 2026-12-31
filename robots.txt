@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Ganti example.com dengan domain GitHub Pages / custom domain milikmu saat deploy
+Sitemap: https://example.com/sitemap.xml

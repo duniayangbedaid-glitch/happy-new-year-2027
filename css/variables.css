@@ -1,0 +1,224 @@
+/* Design Tokens — Midnight Luxury (Dark) & Champagne Daylight (Light)
+ * Konsistensi Warna: palet terbatas (primer, aksen, netral)
+ * Tipografi: 3 font family (Cinzel, Plus Jakarta Sans, JetBrains Mono)
+ */
+:root {
+  color-scheme: dark light;
+
+  /* Brand / Primary & Accent */
+  --color-primary: #f5d061;
+  --color-primary-hover: #f8da78;
+  --color-primary-deep: #b88a1e;
+  --color-accent: #38bdf8;
+  --color-accent-bright: #7dd3fc;
+
+  /* Legacy Aliases (kompatibilitas komponen) */
+  --gold-bright: var(--color-primary);
+  --gold-warm: #e8b923;
+  --gold-classic: #d4af37;
+  --gold-deep: #9c7a1f;
+  --gold-soft: rgba(245, 208, 97, 0.16);
+  --gold-glow: rgba(245, 208, 97, 0.34);
+
+  --cyan-accent: var(--color-accent);
+  --cyan-bright: var(--color-accent-bright);
+  --cyan-soft: rgba(56, 189, 248, 0.15);
+
+  /* Semantic Accents */
+  --rose-accent: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.15);
+  --emerald-accent: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.15);
+  --violet-accent: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --error-color: #fca5a5;
+  --error-border: rgba(248, 113, 113, 0.72);
+  --error-bg: rgba(127, 29, 29, 0.24);
+
+  /* Neutral Dark Surfaces (Default: Midnight Luxury) */
+  --bg-obsidian: #04060d;
+  --bg-midnight: #070b18;
+  --bg-navy: #0d1326;
+  --bg-elevated: #111932;
+
+  /* Typography Colors (WCAG AA contrast >= 4.5:1) */
+  --text-white: #f8fafc;
+  --text-light: #e2e8f0;
+  --text-silver: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-primary: #05070e;
+
+  /* Glassmorphism Surfaces */
+  --glass-bg: rgba(10, 15, 31, 0.62);
+  --glass-bg-strong: rgba(7, 11, 24, 0.82);
+  --glass-bg-card: rgba(13, 19, 38, 0.72);
+  --header-bg: rgba(4, 6, 13, 0.68);
+  --header-bg-scrolled: rgba(4, 6, 13, 0.9);
+  --input-bg: rgba(4, 6, 13, 0.78);
+  --vignette-edge: rgba(4, 6, 13, 0.74);
+
+  --glass-border: rgba(245, 208, 97, 0.26);
+  --glass-border-strong: rgba(245, 208, 97, 0.48);
+  --glass-border-subtle: rgba(248, 250, 252, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.68);
+  --shadow-lg: 0 28px 72px -18px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(245, 208, 97, 0.08);
+  --shadow-gold: 0 14px 36px -8px rgba(245, 208, 97, 0.42);
+
+  /* Skeleton Shimmer */
+  --skeleton-base: rgba(148, 163, 184, 0.1);
+  --skeleton-shine: rgba(248, 250, 252, 0.16);
+
+  /* Font Families (maksimal 3 jenis font) */
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing / Whitespace Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Border Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Transitions & Micro-interactions */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms var(--ease-luxury);
+  --t-base: 260ms var(--ease-luxury);
+  --t-slow: 460ms var(--ease-luxury);
+
+  /* Z-index Scale */
+  --z-canvas: 0;
+  --z-vignette: 1;
+  --z-content: 2;
+  --z-header: 25;
+  --z-fab: 40;
+  --z-drawer: 45;
+  --z-modal: 60;
+  --z-toast: 80;
+  --z-skip: 100;
+
+  /* Layout */
+  --container-max: 1180px;
+  --section-gap: clamp(56px, 8vw, 96px);
+}
+
+/* Light Mode — Champagne Daylight (auto jika sistem light & tidak ada override dark) */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-primary: #9a6b08;
+    --color-primary-hover: #7c5404;
+    --color-primary-deep: #6b4702;
+    --color-accent: #0369a1;
+    --color-accent-bright: #0284c7;
+
+    --bg-obsidian: #f7f4ec;
+    --bg-midnight: #efe9dc;
+    --bg-navy: #e7dfd0;
+    --bg-elevated: #ffffff;
+
+    --text-white: #111827;
+    --text-light: #1f2937;
+    --text-silver: #374151;
+    --text-muted: #4b5563;
+    --text-on-primary: #fffdf7;
+
+    --error-color: #991b1b;
+    --error-border: rgba(185, 28, 28, 0.72);
+    --error-bg: rgba(254, 226, 226, 0.85);
+
+    --glass-bg: rgba(255, 253, 247, 0.8);
+    --glass-bg-strong: rgba(255, 253, 247, 0.9);
+    --glass-bg-card: rgba(255, 255, 255, 0.92);
+    --header-bg: rgba(247, 244, 236, 0.82);
+    --header-bg-scrolled: rgba(247, 244, 236, 0.96);
+    --input-bg: rgba(255, 255, 255, 0.95);
+    --vignette-edge: rgba(231, 223, 208, 0.36);
+
+    --glass-border: rgba(154, 107, 8, 0.28);
+    --glass-border-strong: rgba(154, 107, 8, 0.48);
+    --glass-border-subtle: rgba(17, 24, 39, 0.12);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+    --shadow-sm: 0 6px 16px -6px rgba(17, 24, 39, 0.12);
+    --shadow-md: 0 14px 30px -10px rgba(17, 24, 39, 0.16);
+    --shadow-lg: 0 22px 48px -16px rgba(17, 24, 39, 0.16), 0 0 0 1px rgba(154, 107, 8, 0.08);
+    --shadow-gold: 0 12px 28px -8px rgba(154, 107, 8, 0.32);
+
+    --skeleton-base: rgba(17, 24, 39, 0.08);
+    --skeleton-shine: rgba(255, 255, 255, 0.65);
+
+    --rose-accent: #be123c;
+    --emerald-accent: #047857;
+    --violet-accent: #6d28d9;
+  }
+}
+
+/* Explicit Manual Light Mode */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-primary: #9a6b08;
+  --color-primary-hover: #7c5404;
+  --color-primary-deep: #6b4702;
+  --color-accent: #0369a1;
+  --color-accent-bright: #0284c7;
+
+  --bg-obsidian: #f7f4ec;
+  --bg-midnight: #efe9dc;
+  --bg-navy: #e7dfd0;
+  --bg-elevated: #ffffff;
+
+  --text-white: #111827;
+  --text-light: #1f2937;
+  --text-silver: #374151;
+  --text-muted: #4b5563;
+  --text-on-primary: #fffdf7;
+
+  --error-color: #991b1b;
+  --error-border: rgba(185, 28, 28, 0.72);
+  --error-bg: rgba(254, 226, 226, 0.85);
+
+  --glass-bg: rgba(255, 253, 247, 0.8);
+  --glass-bg-strong: rgba(255, 253, 247, 0.9);
+  --glass-bg-card: rgba(255, 255, 255, 0.92);
+  --header-bg: rgba(247, 244, 236, 0.82);
+  --header-bg-scrolled: rgba(247, 244, 236, 0.96);
+  --input-bg: rgba(255, 255, 255, 0.95);
+  --vignette-edge: rgba(231, 223, 208, 0.36);
+
+  --glass-border: rgba(154, 107, 8, 0.28);
+  --glass-border-strong: rgba(154, 107, 8, 0.48);
+  --glass-border-subtle: rgba(17, 24, 39, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --shadow-sm: 0 6px 16px -6px rgba(17, 24, 39, 0.12);
+  --shadow-md: 0 14px 30px -10px rgba(17, 24, 39, 0.16);
+  --shadow-lg: 0 22px 48px -16px rgba(17, 24, 39, 0.16), 0 0 0 1px rgba(154, 107, 8, 0.08);
+  --shadow-gold: 0 12px 28px -8px rgba(154, 107, 8, 0.32);
+
+  --skeleton-base: rgba(17, 24, 39, 0.08);
+  --skeleton-shine: rgba(255, 255, 255, 0.65);
+
+  --rose-accent: #be123c;
+  --emerald-accent: #047857;
+  --violet-accent: #6d28d9;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

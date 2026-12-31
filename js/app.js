@@ -1,0 +1,412 @@
+/* Main Application Orchestrator — New Year 2027 Midnight Luxury */
+window.NY2027 = window.NY2027 || {};
+
+(function (ns) {
+  'use strict';
+
+  const SECTION_LABELS = {
+    top: 'Beranda',
+    'studio-kembang-api': 'Studio Kembang Api',
+    'kartu-harapan': 'Kartu Ucapan PNG',
+    'dinding-harapan': 'Dinding Harapan',
+    resolusi: 'Resolusi & Kapsul',
+    'jam-dunia': 'Jam Dunia'
+  };
+
+  function initTheme() {
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const iconSun = document.getElementById('theme-icon-sun');
+    const iconMoon = document.getElementById('theme-icon-moon');
+    const labelEl = document.getElementById('theme-mode-label');
+
+    const getPreferredTheme = () => {
+      const saved = ns.storage.get('ny2027_theme_mode', null);
+      if (saved === 'light' || saved === 'dark') return saved;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    };
+
+    const applyTheme = (mode) => {
+      root.setAttribute('data-theme', mode);
+      if (metaTheme) metaTheme.setAttribute('content', mode === 'light' ? '#f7f4ec' : '#04060d');
+      if (iconSun) iconSun.classList.toggle('hidden', mode !== 'dark');
+      if (iconMoon) iconMoon.classList.toggle('hidden', mode === 'dark');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(mode === 'light'));
+        toggleBtn.setAttribute('aria-label', mode === 'light' ? 'Beralih ke mode gelap' : 'Beralih ke mode terang');
+      }
+      if (labelEl) labelEl.textContent = mode === 'light' ? 'Mode Terang' : 'Mode Gelap';
+    };
+
+    applyTheme(getPreferredTheme());
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        ns.storage.set('ny2027_theme_mode', next);
+        applyTheme(next);
+        ns.toast(next === 'light' ? 'Mode terang (Champagne Daylight) aktif.' : 'Mode gelap (Midnight Luxury) aktif.');
+        if (ns.telemetry) ns.telemetry.track('theme_toggle_' + next);
+      });
+    }
+  }
+
+  function initHeader() {
+    const header = document.getElementById('site-header');
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const drawer = document.getElementById('mobile-nav-drawer');
+
+    window.addEventListener('scroll', () => {
+      if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+    }, { passive: true });
+
+    if (menuBtn && drawer) {
+      menuBtn.addEventListener('click', () => {
+        const open = drawer.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          drawer.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+  }
+
+  function initSectionSpy() {
+    const breadcrumbCurrent = document.getElementById('breadcrumb-current');
+    const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+    const sections = Array.from(document.querySelectorAll('main section[id], #top[id]'));
+    if (!('IntersectionObserver' in window) || !sections.length) return;
+
+    const updateNav = (id) => {
+      if (breadcrumbCurrent && SECTION_LABELS[id]) {
+        breadcrumbCurrent.textContent = SECTION_LABELS[id];
+      }
+      navLinks.forEach((link) => {
+        const match = link.getAttribute('href') === `#${id}`;
+        link.classList.toggle('active', match);
+        if (match) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.target.id) {
+          updateNav(entry.target.id);
+        }
+      });
+    }, { rootMargin: '-32% 0px -55% 0px', threshold: 0 });
+
+    sections.forEach((sec) => obs.observe(sec));
+  }
+
+  function initRevealObserver() {
+    const nodes = document.querySelectorAll('.reveal');
+    if (ns.prefersReducedMotion || !('IntersectionObserver' in window)) {
+      nodes.forEach((n) => n.classList.add('is-visible'));
+      return;
+    }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    nodes.forEach((n) => obs.observe(n));
+  }
+
+  function initAudioDock() {
+    const fab = document.getElementById('audio-toggle');
+    const iconOff = document.getElementById('audio-icon-off');
+    const iconOn = document.getElementById('audio-icon-on');
+    const label = document.getElementById('audio-label');
+    const settingsBtn = document.getElementById('audio-settings-btn');
+    const panel = document.getElementById('audio-panel');
+    const volSlider = document.getElementById('audio-volume');
+    const volVal = document.getElementById('audio-vol-val');
+    const padSwitch = document.getElementById('audio-pad-switch');
+    const sfxSwitch = document.getElementById('audio-sfx-switch');
+    const chimeTestBtn = document.getElementById('audio-chime-test');
+
+    function syncAudioUI(isOn) {
+      if (!fab) return;
+      fab.classList.toggle('is-on', isOn);
+      fab.setAttribute('aria-pressed', String(isOn));
+      if (iconOff) iconOff.classList.toggle('hidden', isOn);
+      if (iconOn) iconOn.classList.toggle('hidden', !isOn);
+      if (label) label.textContent = isOn ? 'Suara Aktif' : 'Suara Mati';
+    }
+
+    if (fab) {
+      fab.addEventListener('click', () => {
+        const isOn = ns.audio.toggle();
+        syncAudioUI(isOn);
+        ns.toast(isOn ? 'Efek suara kembang api & ambient aktif.' : 'Efek suara dimatikan.');
+      });
+    }
+
+    if (settingsBtn && panel) {
+      settingsBtn.addEventListener('click', () => {
+        const hidden = panel.classList.toggle('hidden');
+        settingsBtn.classList.toggle('active', !hidden);
+        settingsBtn.setAttribute('aria-expanded', String(!hidden));
+      });
+    }
+
+    if (volSlider) {
+      volSlider.addEventListener('input', () => {
+        const pct = Number(volSlider.value);
+        if (volVal) volVal.textContent = `${pct}%`;
+        ns.audio.setVolume(pct / 100);
+      });
+    }
+
+    if (padSwitch) {
+      padSwitch.addEventListener('click', () => {
+        const next = padSwitch.getAttribute('aria-checked') !== 'true';
+        padSwitch.setAttribute('aria-checked', String(next));
+        ns.audio.setAmbient(next);
+      });
+    }
+
+    if (sfxSwitch) {
+      sfxSwitch.addEventListener('click', () => {
+        const next = sfxSwitch.getAttribute('aria-checked') !== 'true';
+        sfxSwitch.setAttribute('aria-checked', String(next));
+        ns.audio.setSfx(next);
+      });
+    }
+
+    if (chimeTestBtn) {
+      chimeTestBtn.addEventListener('click', () => {
+        if (!ns.audio.enabled) {
+          const isOn = ns.audio.toggle();
+          syncAudioUI(isOn);
+        } else {
+          ns.audio.playChime();
+        }
+      });
+    }
+
+    return syncAudioUI;
+  }
+
+  function initFireworksControls() {
+    const fwCountEl = document.getElementById('hero-fireworks-count');
+    ns.fireworks.onCountChange = (count) => {
+      if (fwCountEl) fwCountEl.textContent = String(count);
+    };
+
+    const burstBtn = document.getElementById('burst-btn');
+    const finaleBtn = document.getElementById('grand-finale-btn');
+    const studioSalvoBtn = document.getElementById('studio-salvo-btn');
+    const autoSwitch = document.getElementById('auto-launch-switch');
+    const densitySlider = document.getElementById('density-slider');
+    const densityVal = document.getElementById('density-val');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+
+    if (burstBtn) burstBtn.addEventListener('click', () => ns.fireworks.launchSalvo(3, 180));
+    if (studioSalvoBtn) studioSalvoBtn.addEventListener('click', () => ns.fireworks.launchSalvo(4, 170));
+    if (finaleBtn) {
+      finaleBtn.addEventListener('click', () => {
+        ns.fireworks.launchSalvo(ns.isMobile() ? 6 : 9, 160);
+        ns.toast('Grand Finale meluncur ke langit 2027!');
+        if (ns.telemetry) ns.telemetry.track('grand_finale');
+      });
+    }
+
+    document.querySelectorAll('[data-fw-palette]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-fw-palette') || 'mix';
+        ns.fireworks.config.paletteKey = key;
+        document.querySelectorAll('[data-fw-palette]').forEach((b) => b.classList.toggle('active', b === btn));
+        ns.fireworks.launch(window.innerWidth * 0.5, window.innerHeight * 0.25, 1.15, false);
+      });
+    });
+
+    document.querySelectorAll('[data-fw-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const style = btn.getAttribute('data-fw-style') || 'random';
+        ns.fireworks.config.burstStyle = style;
+        document.querySelectorAll('[data-fw-style]').forEach((b) => b.classList.toggle('active', b === btn));
+        ns.fireworks.launch(window.innerWidth * 0.5, window.innerHeight * 0.28, 1.18, false);
+      });
+    });
+
+    if (autoSwitch) {
+      autoSwitch.addEventListener('click', () => {
+        const next = autoSwitch.getAttribute('aria-checked') !== 'true';
+        autoSwitch.setAttribute('aria-checked', String(next));
+        ns.fireworks.config.autoLaunch = next;
+      });
+    }
+
+    if (densitySlider) {
+      densitySlider.addEventListener('input', () => {
+        const val = Number(densitySlider.value);
+        ns.fireworks.config.density = val / 100;
+        if (densityVal) densityVal.textContent = `${val}%`;
+      });
+    }
+
+    if (speedSlider) {
+      speedSlider.addEventListener('input', () => {
+        const val = Number(speedSlider.value);
+        ns.fireworks.config.intervalMs = val;
+        if (speedVal) speedVal.textContent = `${(val / 1000).toFixed(1)}s`;
+      });
+    }
+  }
+
+  function initShortcutsModal(syncAudioUI) {
+    const modal = document.getElementById('shortcuts-modal');
+    const openBtn = document.getElementById('shortcuts-btn');
+    const closeBtn = document.getElementById('close-shortcuts-btn');
+    let lastFocus = null;
+
+    const toggleModal = (force) => {
+      if (!modal) return;
+      const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+      modal.classList.toggle('open', open);
+      if (open) {
+        lastFocus = document.activeElement;
+        if (closeBtn) closeBtn.focus();
+      } else if (lastFocus && typeof lastFocus.focus === 'function') {
+        lastFocus.focus();
+      }
+    };
+
+    if (openBtn) openBtn.addEventListener('click', () => toggleModal(true));
+    if (closeBtn) closeBtn.addEventListener('click', () => toggleModal(false));
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) toggleModal(false);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        toggleModal(false);
+        const diagModal = document.getElementById('diagnostics-modal');
+        if (diagModal) diagModal.classList.remove('open');
+        return;
+      }
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (e.key === '?') {
+        toggleModal();
+      } else if (e.key.toLowerCase() === 'f') {
+        ns.fireworks.launchSalvo(3, 180);
+      } else if (e.key.toLowerCase() === 'g') {
+        ns.fireworks.launchSalvo(ns.isMobile() ? 5 : 8, 160);
+        ns.toast('Grand Finale!');
+      } else if (e.key.toLowerCase() === 'm') {
+        const isOn = ns.audio.toggle();
+        if (syncAudioUI) syncAudioUI(isOn);
+        ns.toast(isOn ? 'Suara aktif.' : 'Suara mati.');
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        ns.fireworks.launch(
+          window.innerWidth * (0.2 + Math.random() * 0.6),
+          window.innerHeight * (0.16 + Math.random() * 0.34),
+          1.15,
+          false
+        );
+      }
+    });
+  }
+
+  function initPWA() {
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          /* Safe no-op on restricted hosts */
+        });
+      });
+    }
+
+    const installBtn = document.getElementById('pwa-install-btn');
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          ns.toast('Aplikasi Happy New Year 2027 dipasang!');
+        }
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+  }
+
+  function initResetData() {
+    const btn = document.getElementById('reset-data-btn');
+    if (!btn) return;
+    let armed = false;
+    let resetTimer = null;
+
+    btn.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        btn.textContent = 'Klik lagi untuk Reset';
+        ns.toast('Klik tombol Reset sekali lagi untuk mengembalikan data awal.');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          armed = false;
+          btn.textContent = 'Reset Data Lokal';
+        }, 4000);
+        return;
+      }
+
+      [
+        'ny2027_wall',
+        'ny2027_goals',
+        'ny2027_capsules',
+        'ny2027_card_name',
+        'ny2027_card_wish',
+        'ny2027_card_cat',
+        'ny2027_card_theme',
+        'ny2027_theme_mode',
+        'ny2027_events',
+        'ny2027_feedback'
+      ].forEach((k) => ns.storage.remove(k));
+      window.location.reload();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initHeader();
+    initRevealObserver();
+    initSectionSpy();
+    if (ns.telemetry) ns.telemetry.init();
+    ns.fireworks.init('fireworks-canvas');
+    initFireworksControls();
+    const syncAudioUI = initAudioDock();
+    ns.countdown.init();
+    ns.wishes.init();
+    ns.goals.init();
+    if (ns.assistant) ns.assistant.init();
+    initShortcutsModal(syncAudioUI);
+    initPWA();
+    initResetData();
+  });
+})(window.NY2027);

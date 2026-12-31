@@ -7,6 +7,7 @@ window.NY2027 = window.NY2027 || {};
   const audio = {
     ctx: null,
     masterGain: null,
+    compressor: null,
     noiseBuffer: null,
     enabled: false,
     ambientEnabled: true,
@@ -23,7 +24,21 @@ window.NY2027 = window.NY2027 || {};
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.volume;
-      this.masterGain.connect(this.ctx.destination);
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+      this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(10, this.ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.004, this.ctx.currentTime);
+      this.compressor.release.setValueAtTime(0.22, this.ctx.currentTime);
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-3, this.ctx.currentTime);
+      limiter.knee.setValueAtTime(0, this.ctx.currentTime);
+      limiter.ratio.setValueAtTime(20, this.ctx.currentTime);
+      limiter.attack.setValueAtTime(0.001, this.ctx.currentTime);
+      limiter.release.setValueAtTime(0.12, this.ctx.currentTime);
+      this.masterGain.connect(this.compressor);
+      this.compressor.connect(limiter);
+      limiter.connect(this.ctx.destination);
 
       const sr = this.ctx.sampleRate;
       const len = Math.floor(sr * 1.6);
@@ -36,7 +51,7 @@ window.NY2027 = window.NY2027 || {};
     },
 
     setVolume(val) {
-      this.volume = Math.max(0, Math.min(1, Number(val)));
+      this.volume = Number.isFinite(Number(val)) ? Math.max(0, Math.min(1, Number(val))) : this.volume;
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.04);
       }
@@ -164,6 +179,7 @@ window.NY2027 = window.NY2027 || {};
     },
 
     playBurst(intensity = 1) {
+      intensity = Math.max(0.15, Math.min(1.2, Number(intensity) || 1));
       if (!this.enabled || !this.sfxEnabled || !this.ctx || !this.noiseBuffer || !this.masterGain) return;
       const now = this.ctx.currentTime;
 

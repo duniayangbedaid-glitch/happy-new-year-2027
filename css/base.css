@@ -138,11 +138,8 @@ main {
   scroll-margin-top: 96px;
 }
 
-/* Core Web Vitals: defer rendering off-screen sections */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 640px;
-}
+/* Keep fixed celebration canvas compositing stable on mobile browsers. */
+.cv-auto { content-visibility: visible; }
 
 /* Section Headers */
 .section-header {
@@ -235,4 +232,16 @@ main {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* Refined touch targets and reduced-compositing glass surfaces on compact screens. */
+@media (max-width: 480px) {
+  button, .btn, input, select, textarea { min-height: 44px; }
+  .glass-panel, .interactive-surface { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .section-header { padding-inline: 6px; }
+}
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }

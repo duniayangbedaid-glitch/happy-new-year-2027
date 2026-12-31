@@ -57,6 +57,15 @@ window.NY2027 = window.NY2027 || {};
     lastAutoLaunch: 0,
     lastAutoLantern: 0,
     lastShootingStar: 0,
+    lastFrameTime: 0,
+    fps: 60,
+    fpsSampleAt: 0,
+    fpsFrames: 0,
+    performanceScale: 1,
+    ambientFlashes: [],
+    pointerDownAt: 0,
+    lastTapAt: 0,
+    holdTimer: null,
     totalLaunched: 0,
     totalLanterns: 0,
 
@@ -82,7 +91,30 @@ window.NY2027 = window.NY2027 || {};
 
       this.canvas.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        this.launch(e.clientX, e.clientY, 1.12, false);
+        this.pointerDownAt = performance.now();
+        const x = e.clientX;
+        const y = e.clientY;
+        clearTimeout(this.holdTimer);
+        this.holdTimer = setTimeout(() => {
+          this.launchSalvo(ns.isMobile() ? 3 : 5, 105);
+          this.pointerDownAt = 0;
+        }, 520);
+        if (this.lastTapAt && performance.now() - this.lastTapAt < 320) {
+          clearTimeout(this.holdTimer);
+          this.launchSalvo(ns.isMobile() ? 4 : 7, 95);
+          this.lastTapAt = 0;
+        } else {
+          this.lastTapAt = performance.now();
+          this.launch(x, y, 1.12, false);
+        }
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => {
+        this.canvas.addEventListener(type, () => clearTimeout(this.holdTimer), { passive: true });
+      });
+      document.addEventListener('visibilitychange', () => {
+        this.lastFrameTime = 0;
+        if (document.hidden && this.rafId) cancelAnimationFrame(this.rafId);
+        else if (!document.hidden && this.ctx) this.rafId = requestAnimationFrame((t) => this.loop(t));
       });
 
       // Release a couple of ambient lanterns on start
@@ -112,8 +144,9 @@ window.NY2027 = window.NY2027 || {};
     },
 
     maxParticles() {
-      const base = ns.isMobile() ? 520 : 1100;
-      return Math.floor(base * Math.max(0.6, Math.min(1.5, this.config.density)));
+      const base = ns.isMobile() ? 430 : 980;
+      const scale = Math.max(0.48, Math.min(1, this.performanceScale));
+      return Math.floor(base * scale * Math.max(0.6, Math.min(1.35, this.config.density)));
     },
 
     resize() {
@@ -260,8 +293,9 @@ window.NY2027 = window.NY2027 || {};
       const colors = ['#f5d061', '#fff8dc', '#38bdf8'];
       let spawned = 0;
 
-      for (let y = 0; y < h; y += step) {
-        for (let x = 0; x < w; x += step) {
+      const available = Math.max(0, this.maxParticles() - this.particles.length);
+      for (let y = 0; y < h && spawned < available; y += step) {
+        for (let x = 0; x < w && spawned < available; x += step) {
           const alpha = img[(y * w + x) * 4 + 3];
           if (alpha > 150) {
             const px = cx + (x - w / 2) * (ns.isMobile() ? 0.92 : 1.08);
@@ -296,6 +330,8 @@ window.NY2027 = window.NY2027 || {};
     },
 
     explode(x, y, palette, style, scale = 1) {
+      this.ambientFlashes.push({ x, y, radius: 0, alpha: Math.min(0.2, 0.08 + scale * 0.055), color: palette[0] || '#f5d061' });
+      if (this.ambientFlashes.length > 5) this.ambientFlashes.shift();
       const cap = this.maxParticles();
       if (this.particles.length >= cap) {
         this.particles.splice(0, Math.min(100, this.particles.length));
@@ -473,6 +509,18 @@ window.NY2027 = window.NY2027 || {};
 
     loop(time) {
       const ctx = this.ctx;
+      if (!ctx || document.hidden) return;
+      if (this.lastFrameTime) {
+        const delta = Math.min(100, Math.max(1, time - this.lastFrameTime));
+        this.fps = this.fps * 0.88 + (1000 / delta) * 0.12;
+        this.fpsFrames += 1;
+        if (time - this.fpsSampleAt > 1600 && this.fpsFrames > 8) {
+          this.performanceScale = this.fps < 38 ? 0.58 : this.fps < 48 ? 0.76 : this.fps > 56 ? 1 : 0.88;
+          this.fpsSampleAt = time;
+          this.fpsFrames = 0;
+        }
+      }
+      this.lastFrameTime = time;
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       ctx.globalCompositeOperation = 'source-over';
       if (isLight) {
@@ -485,6 +533,22 @@ window.NY2027 = window.NY2027 || {};
       if (!isLight) this.drawStars(time);
       this.drawShootingStars();
       this.drawLanterns(time);
+
+      // Soft sky reflection from recent large bursts.
+      for (let i = this.ambientFlashes.length - 1; i >= 0; i--) {
+        const flash = this.ambientFlashes[i];
+        flash.radius += 9;
+        flash.alpha *= 0.91;
+        if (flash.alpha < 0.004) { this.ambientFlashes.splice(i, 1); continue; }
+        const glow = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, flash.radius);
+        glow.addColorStop(0, flash.color + '55');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = flash.alpha;
+        ctx.fillStyle = glow;
+        ctx.fillRect(flash.x - flash.radius, flash.y - flash.radius, flash.radius * 2, flash.radius * 2);
+      }
+      ctx.globalAlpha = 1;
 
       ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
 

@@ -392,41 +392,6 @@ window.NY2027 = window.NY2027 || {};
     }
   }
 
-  function initResetData() {
-    const btn = document.getElementById('reset-data-btn');
-    if (!btn) return;
-    let armed = false;
-    let resetTimer = null;
-
-    btn.addEventListener('click', () => {
-      if (!armed) {
-        armed = true;
-        btn.textContent = 'Klik lagi untuk Reset';
-        ns.toast('Klik tombol Reset sekali lagi untuk mengembalikan data awal.');
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          armed = false;
-          btn.textContent = 'Reset Data Lokal';
-        }, 4000);
-        return;
-      }
-
-      [
-        'ny2027_wall',
-        'ny2027_goals',
-        'ny2027_capsules',
-        'ny2027_card_name',
-        'ny2027_card_wish',
-        'ny2027_card_cat',
-        'ny2027_card_theme',
-        'ny2027_theme_mode',
-        'ny2027_events',
-        'ny2027_feedback'
-      ].forEach((k) => ns.storage.remove(k));
-      window.location.reload();
-    });
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initHeader();
@@ -442,6 +407,5 @@ window.NY2027 = window.NY2027 || {};
     if (ns.assistant) ns.assistant.init();
     initShortcutsModal(syncAudioUI);
     initPWA();
-    initResetData();
   });
 })(window.NY2027);

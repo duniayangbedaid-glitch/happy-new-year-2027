@@ -143,6 +143,7 @@ window.NY2027 = window.NY2027 || {};
         copyBtn: document.getElementById('copy-wish-btn'),
         downloadBtn: document.getElementById('download-png-btn'),
         downloadStoryBtn: document.getElementById('download-story-btn'),
+        shareBtn: document.getElementById('share-wish-btn'),
         wallGrid: document.getElementById('wish-wall-grid'),
         wallSearch: document.getElementById('wall-search-input'),
         wallCount: document.getElementById('hero-wishes-count')
@@ -316,6 +317,9 @@ window.NY2027 = window.NY2027 || {};
       if (e.downloadStoryBtn) {
         e.downloadStoryBtn.addEventListener('click', () => this.exportPng('story'));
       }
+      if (e.shareBtn) {
+        e.shareBtn.addEventListener('click', () => this.exportPng('landscape', true));
+      }
 
       document.querySelectorAll('[data-wall-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -450,7 +454,8 @@ window.NY2027 = window.NY2027 || {};
       });
     },
 
-    exportPng(format = 'landscape') {
+    async exportPng(format = 'landscape', share = false) {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const cleanName = (this.card.name || DEFAULT_NAME).trim() || DEFAULT_NAME;
       const cleanWish = (this.card.wish || DEFAULT_WISH).trim() || DEFAULT_WISH;
       const pal = THEME_PALETTE[this.card.theme] || THEME_PALETTE.gold;
@@ -592,40 +597,45 @@ window.NY2027 = window.NY2027 || {};
       // Quote
       c.fillStyle = pal.main;
       c.globalAlpha = 0.4;
-      c.font = `700 ${isStory ? 132 : 84}px "Playfair Display", Georgia, serif`;
+      c.font = `700 ${isStory ? 132 : 84}px "Cinzel", Georgia, serif`;
       c.fillText('“', padX + 72, padY + (isStory ? 260 : 162));
       c.globalAlpha = 1;
 
-      const fontSize = isStory ? (cleanWish.length > 150 ? 44 : 52) : (cleanWish.length > 150 ? 31 : 37);
-      const lineH = Math.round(fontSize * 1.48);
-      c.font = `italic 500 ${fontSize}px "Playfair Display", Georgia, serif`;
-      c.fillStyle = '#f8fafc';
-
-      const words = cleanWish.split(/\s+/);
-      const lines = [];
-      let cur = '';
       const maxW = cardW - 152;
-      for (let i = 0; i < words.length; i++) {
-        const test = cur ? `${cur} ${words[i]}` : words[i];
-        if (c.measureText(test).width > maxW && cur) {
-          lines.push(cur);
-          cur = words[i];
-        } else {
-          cur = test;
+      const textTop = padY + (isStory ? 340 : 210);
+      const footerY = padY + cardH - (isStory ? 180 : 120);
+      const availableTextHeight = footerY - textTop - (isStory ? 70 : 48);
+      const words = cleanWish.split(/\s+/);
+      let fontSize = isStory ? 52 : 37;
+      let lineH = 0;
+      let lines = [];
+      const wrapAtSize = (size) => {
+        c.font = `500 ${size}px "Plus Jakarta Sans", Arial, sans-serif`;
+        const out = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? `${cur} ${word}` : word;
+          if (c.measureText(test).width > maxW && cur) {
+            out.push(cur);
+            cur = word;
+          } else cur = test;
         }
-      }
-      if (cur) lines.push(cur);
-
-      const startY = isStory
-        ? padY + Math.max(380, (cardH - lines.length * lineH) * 0.46)
-        : padY + 234 + (lines.length < 3 ? 20 : 0);
-
-      lines.slice(0, isStory ? 9 : 5).forEach((ln, idx) => {
-        c.fillText(ln, padX + 76, startY + idx * lineH);
-      });
+        if (cur) out.push(cur);
+        return out;
+      };
+      do {
+        lines = wrapAtSize(fontSize);
+        lineH = Math.round(fontSize * 1.48);
+        if (lines.length * lineH <= availableTextHeight || fontSize <= 20) break;
+        fontSize -= 1;
+      } while (fontSize > 19);
+      c.font = `500 ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+      c.fillStyle = '#f8fafc';
+      const textHeight = lines.length * lineH;
+      const startY = textTop + Math.max(0, (availableTextHeight - textHeight) * 0.42);
+      lines.forEach((ln, idx) => c.fillText(ln, padX + 76, startY + idx * lineH));
 
       // Footer
-      const footerY = padY + cardH - (isStory ? 180 : 120);
       c.strokeStyle = 'rgba(248, 250, 252, 0.18)';
       c.beginPath();
       c.moveTo(padX + 76, footerY);
@@ -649,24 +659,33 @@ window.NY2027 = window.NY2027 || {};
       const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '2027';
       const filename = `kartu-${cardYear}-${format}-${slug}.png`;
 
-      const triggerDownload = (url, revoke = false) => {
+      const saveOrShare = async (blob) => {
+        if (!blob) { ns.toast('Gagal mengekspor gambar PNG.', 3200, true); return; }
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (share && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          try {
+            await navigator.share({ title: `Happy New Year ${cardYear}`, text: 'Kartu ucapan Tahun Baru', files: [file] });
+            ns.toast('Kartu berhasil dibagikan.');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1000);
-        ns.toast(isStory ? 'Kartu Story (1080×1920) berhasil diunduh!' : 'Kartu PNG (1200×675) berhasil diunduh!');
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        ns.toast(share ? 'Berbagi tidak tersedia; PNG diunduh.' : (isStory ? 'Kartu Story (1080×1920) berhasil diunduh!' : 'Kartu PNG (1200×675) berhasil diunduh!'));
       };
 
-      if (cv.toBlob) {
-        cv.toBlob((blob) => {
-          if (!blob) return ns.toast('Gagal mengekspor gambar PNG.');
-          triggerDownload(URL.createObjectURL(blob), true);
-        }, 'image/png');
-      } else {
-        triggerDownload(cv.toDataURL('image/png'), false);
+      if (cv.toBlob) cv.toBlob((blob) => { void saveOrShare(blob); }, 'image/png');
+      else {
+        const data = cv.toDataURL('image/png');
+        fetch(data).then((res) => res.blob()).then(saveOrShare).catch(() => ns.toast('Gagal mengekspor gambar PNG.', 3200, true));
       }
     }
   };

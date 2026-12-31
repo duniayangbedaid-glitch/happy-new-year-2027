@@ -1,8 +1,18 @@
 /* Service Worker — Happy New Year 2027 (Offline-Ready PWA) */
-const CACHE_NAME = 'ny2027-static-v4';
+const CACHE_NAME = 'ny2027-static-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './studio-kembang-api/',
+  './studio-kembang-api/index.html',
+  './kartu-ucapan/',
+  './kartu-ucapan/index.html',
+  './dinding-harapan/',
+  './dinding-harapan/index.html',
+  './resolusi-kapsul-waktu/',
+  './resolusi-kapsul-waktu/index.html',
+  './jam-dunia/',
+  './jam-dunia/index.html',
   './manifest.webmanifest',
   './assets/icon-192.png',
   './assets/icon-512.png',

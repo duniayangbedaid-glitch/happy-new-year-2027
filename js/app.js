@@ -100,32 +100,34 @@ window.NY2027 = window.NY2027 || {};
   }
 
   function initSectionSpy() {
+    // Indikator aktif berdasarkan endpoint (pathname) saat ini.
     const breadcrumbCurrent = document.getElementById('breadcrumb-current');
-    const navLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-nav-drawer a[href^="#"]');
-    const sections = Array.from(document.querySelectorAll('main section[id], #top[id]'));
-    if (!('IntersectionObserver' in window) || !sections.length) return;
-
-    const updateNav = (id) => {
-      if (breadcrumbCurrent && SECTION_LABELS[id]) {
-        breadcrumbCurrent.textContent = SECTION_LABELS[id];
-      }
-      navLinks.forEach((link) => {
-        const match = link.getAttribute('href') === `#${id}`;
-        link.classList.toggle('active', match);
-        if (match) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
+    const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-drawer a');
+    const ENDPOINT_LABELS = {
+      '': 'Beranda',
+      'index.html': 'Beranda',
+      'studio-kembang-api': 'Studio Kembang Api',
+      'kartu-ucapan': 'Kartu Ucapan PNG',
+      'dinding-harapan': 'Dinding Harapan',
+      'resolusi-kapsul-waktu': 'Resolusi & Kapsul',
+      'jam-dunia': 'Jam Dunia'
     };
-
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.target.id) {
-          updateNav(entry.target.id);
-        }
-      });
-    }, { rootMargin: '-32% 0px -55% 0px', threshold: 0 });
-
-    sections.forEach((sec) => obs.observe(sec));
+    const normalize = (pathname) => {
+      const parts = pathname.split('/').filter(Boolean);
+      let last = parts[parts.length - 1] || '';
+      if (last === 'index.html') last = parts[parts.length - 2] || '';
+      return Object.prototype.hasOwnProperty.call(ENDPOINT_LABELS, last) ? last : '';
+    };
+    const current = normalize(window.location.pathname);
+    if (breadcrumbCurrent) breadcrumbCurrent.textContent = ENDPOINT_LABELS[current];
+    navLinks.forEach((link) => {
+      let linkKey = '';
+      try { linkKey = normalize(new URL(link.href).pathname); } catch (_) { /* abaikan */ }
+      const match = linkKey === current;
+      link.classList.toggle('active', match);
+      if (match) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   }
 
   function initRevealObserver() {
@@ -387,7 +389,11 @@ window.NY2027 = window.NY2027 || {};
   function initPWA() {
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
+        navigator.serviceWorker.register(
+          /(studio-kembang-api|kartu-ucapan|dinding-harapan|resolusi-kapsul-waktu|jam-dunia)\/?(index\.html)?$/.test(window.location.pathname)
+            ? '../sw.js'
+            : './sw.js'
+        ).catch(() => {
           /* Safe no-op on restricted hosts */
         });
       });

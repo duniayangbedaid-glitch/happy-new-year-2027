@@ -1,5 +1,5 @@
 /* Service Worker — Happy New Year 2027 (Offline-Ready PWA) */
-const CACHE_NAME = 'ny2027-static-v3';
+const CACHE_NAME = 'ny2027-static-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',

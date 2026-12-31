@@ -17,7 +17,8 @@ window.NY2027 = window.NY2027 || {};
       date: '1 Jan 2027',
       likes: 18,
       liked: false,
-      own: false
+      own: false,
+      year: '2027'
     },
     {
       id: 'seed-2',
@@ -27,7 +28,8 @@ window.NY2027 = window.NY2027 || {};
       date: '1 Jan 2027',
       likes: 24,
       liked: false,
-      own: false
+      own: false,
+      year: '2027'
     },
     {
       id: 'seed-3',
@@ -37,7 +39,8 @@ window.NY2027 = window.NY2027 || {};
       date: '1 Jan 2027',
       likes: 15,
       liked: false,
-      own: false
+      own: false,
+      year: '2027'
     },
     {
       id: 'seed-4',
@@ -47,7 +50,8 @@ window.NY2027 = window.NY2027 || {};
       date: '1 Jan 2027',
       likes: 21,
       liked: false,
-      own: false
+      own: false,
+      year: '2027'
     },
     {
       id: 'seed-5',
@@ -56,6 +60,18 @@ window.NY2027 = window.NY2027 || {};
       wish: 'Membangun karya digital yang benar-benar bermanfaat untuk banyak orang dan meluncurkan rilis besar dengan penuh percaya diri.',
       date: '1 Jan 2027',
       likes: 19,
+      liked: false,
+      own: false,
+      year: '2027'
+    },
+    {
+      id: 'seed-2028',
+      name: 'Bima Pratama',
+      category: 'Impian',
+      year: '2028',
+      wish: 'Target tahun depan 2028: melanjutkan semua kebiasaan baik dari 2027, lebih matang secara finansial, dan membuka babak baru yang lebih tenang.',
+      date: '1 Jan 2027',
+      likes: 12,
       liked: false,
       own: false
     },
@@ -67,7 +83,8 @@ window.NY2027 = window.NY2027 || {};
       date: '1 Jan 2027',
       likes: 16,
       liked: false,
-      own: false
+      own: false,
+      year: '2027'
     }
   ];
 
@@ -91,11 +108,13 @@ window.NY2027 = window.NY2027 || {};
       name: ns.storage.get('ny2027_card_name', DEFAULT_NAME),
       wish: ns.storage.get('ny2027_card_wish', DEFAULT_WISH),
       category: ns.storage.get('ny2027_card_cat', 'Impian'),
+      year: ns.storage.get('ny2027_card_year', '2027'),
       theme: ns.storage.get('ny2027_card_theme', 'gold'),
       showOrnaments: true
     },
     wall: [],
     filter: 'Semua',
+    yearFilter: 'Semua',
     searchQuery: '',
 
     init() {
@@ -119,6 +138,8 @@ window.NY2027 = window.NY2027 || {};
         previewText: document.getElementById('preview-text'),
         previewDate: document.getElementById('preview-date'),
         previewBadge: document.getElementById('preview-category-badge'),
+        previewEyebrow: document.getElementById('preview-eyebrow'),
+        previewYear: document.getElementById('preview-year'),
         copyBtn: document.getElementById('copy-wish-btn'),
         downloadBtn: document.getElementById('download-png-btn'),
         downloadStoryBtn: document.getElementById('download-story-btn'),
@@ -181,6 +202,24 @@ window.NY2027 = window.NY2027 || {};
         });
       }
 
+      document.querySelectorAll('[data-wish-year]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.card.year = btn.getAttribute('data-wish-year') || '2027';
+          ns.storage.set('ny2027_card_year', this.card.year);
+          this.renderCard(true);
+        });
+      });
+
+      document.querySelectorAll('[data-wall-year]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.yearFilter = btn.getAttribute('data-wall-year') || 'Semua';
+          document.querySelectorAll('[data-wall-year]').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          this.renderWall();
+        });
+      });
+
       document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.card.theme = btn.getAttribute('data-theme-choice') || 'gold';
@@ -240,6 +279,7 @@ window.NY2027 = window.NY2027 || {};
             id: 'w-' + Date.now(),
             name,
             category,
+            year: this.card.year || '2027',
             wish,
             date: 'Hari ini',
             likes: 1,
@@ -251,9 +291,9 @@ window.NY2027 = window.NY2027 || {};
           this.renderCard(true);
           this.renderWall();
 
-          if (!ns.prefersReducedMotion && ns.fireworks) ns.fireworks.launchSalvo(2, 190);
+          if (!ns.prefersReducedMotion && ns.fireworks) { ns.fireworks.launchSalvo(2, 190); ns.fireworks.launchLantern(name, false); }
           if (ns.audio) ns.audio.playChime();
-          ns.toast('Kartu ucapan dibuat & ditambahkan ke Dinding Harapan!');
+          ns.toast('Harapanmu dipasang & lentera cahaya diterbangkan ke langit 2027!');
           if (ns.telemetry) ns.telemetry.track('wish_created');
         });
       }
@@ -262,7 +302,8 @@ window.NY2027 = window.NY2027 || {};
         e.copyBtn.addEventListener('click', async () => {
           const cleanName = (this.card.name || DEFAULT_NAME).trim() || DEFAULT_NAME;
           const cleanWish = (this.card.wish || DEFAULT_WISH).trim() || DEFAULT_WISH;
-          const formatted = `✨ Happy New Year 2027! [${this.card.category}]\n\n“${cleanWish}”\n\n— ${cleanName}\n(${ns.formatIndoDate(new Date())})`;
+          const yearTitle = this.card.year === '2028' ? 'Harapan Tahun Depan 2028' : 'Happy New Year 2027';
+          const formatted = `✨ ${yearTitle}! [${this.card.category}]\n\n“${cleanWish}”\n\n— ${cleanName}\n(${ns.formatIndoDate(new Date())})`;
           const ok = await ns.copyText(formatted);
           ns.toast(ok ? 'Teks kartu ucapan berhasil disalin!' : 'Tidak dapat menyalin teks otomatis.');
         });
@@ -318,8 +359,34 @@ window.NY2027 = window.NY2027 || {};
         e.previewBadge.className = `tag-badge ${CATEGORY_TAG[this.card.category] || 'tag-gold'}`;
       }
 
+      const chosenYear = this.card.year === '2028' ? '2028' : '2027';
+      if (e.previewYear) e.previewYear.textContent = chosenYear;
+      if (e.previewEyebrow) e.previewEyebrow.textContent = chosenYear === '2028' ? 'Harapan Tahun Depan' : 'Happy New Year';
+      document.querySelectorAll('[data-wish-year]').forEach((btn) => {
+        const match = btn.getAttribute('data-wish-year') === chosenYear;
+        btn.classList.toggle('active', match);
+        btn.setAttribute('aria-checked', String(match));
+      });
       e.previewCard.setAttribute('data-theme', this.card.theme);
       e.previewCard.classList.toggle('no-ornaments', !this.card.showOrnaments);
+
+      document.querySelectorAll('[data-wish-year]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.card.year = btn.getAttribute('data-wish-year') || '2027';
+          ns.storage.set('ny2027_card_year', this.card.year);
+          this.renderCard(true);
+        });
+      });
+
+      document.querySelectorAll('[data-wall-year]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.yearFilter = btn.getAttribute('data-wall-year') || 'Semua';
+          document.querySelectorAll('[data-wall-year]').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          this.renderWall();
+        });
+      });
 
       document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
         const match = btn.getAttribute('data-theme-choice') === this.card.theme;
@@ -343,12 +410,14 @@ window.NY2027 = window.NY2027 || {};
       }
 
       const filtered = this.wall.filter((item) => {
+        const itemYear = String(item.year || '2027');
+        const matchYear = this.yearFilter === 'Semua' || itemYear === this.yearFilter;
         const matchCat = this.filter === 'Semua' || item.category === this.filter;
         const matchSearch =
           !this.searchQuery ||
           item.name.toLowerCase().includes(this.searchQuery) ||
           item.wish.toLowerCase().includes(this.searchQuery);
-        return matchCat && matchSearch;
+        return matchYear && matchCat && matchSearch;
       });
 
       if (!filtered.length) {
@@ -497,12 +566,14 @@ window.NY2027 = window.NY2027 || {};
       c.font = `600 ${isStory ? 28 : 22}px "Cinzel", Georgia, serif`;
       c.textAlign = 'left';
       c.textBaseline = 'top';
-      c.fillText('HAPPY NEW YEAR', padX + 76, padY + 72);
+      const cardYear = this.card.year === '2028' ? '2028' : '2027';
+      const cardEyebrow = cardYear === '2028' ? 'HARAPAN TAHUN DEPAN' : 'HAPPY NEW YEAR';
+      c.fillText(cardEyebrow, padX + 76, padY + 72);
 
       c.fillStyle = '#94a3b8';
       c.font = `600 ${isStory ? 30 : 24}px "Cinzel", Georgia, serif`;
       c.textAlign = 'right';
-      c.fillText('2027', padX + cardW - 76, padY + 72);
+      c.fillText(cardYear, padX + cardW - 76, padY + 72);
 
       // Divider
       c.strokeStyle = 'rgba(248, 250, 252, 0.16)';
@@ -576,7 +647,7 @@ window.NY2027 = window.NY2027 || {};
       c.fillText(ns.formatIndoDate(new Date()), padX + cardW - 76, footerY + (isStory ? 84 : 56));
 
       const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || '2027';
-      const filename = `kartu-2027-${format}-${slug}.png`;
+      const filename = `kartu-${cardYear}-${format}-${slug}.png`;
 
       const triggerDownload = (url, revoke = false) => {
         const a = document.createElement('a');

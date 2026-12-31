@@ -47,7 +47,10 @@ window.NY2027 = window.NY2027 || {};
       <article class="wall-card" data-wish-id="${id}">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-            <span class="tag-badge ${tagClass}">${ns.escapeHtml(item.category)}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="tag-badge ${tagClass}">${ns.escapeHtml(item.category)}</span>
+              <span class="tag-badge ${String(item.year) === '2028' ? 'tag-violet' : 'tag-gold'}">${ns.escapeHtml(item.year || '2027')}</span>
+            </div>
             ${deleteBtn}
           </div>
           <p class="wall-card-quote">“${ns.escapeHtml(item.wish)}”</p>

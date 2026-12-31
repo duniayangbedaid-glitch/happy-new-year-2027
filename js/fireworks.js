@@ -1,4 +1,4 @@
-/* Interactive Fireworks & Starfield Canvas Physics Engine */
+/* Interactive Fireworks, Sky Lanterns & "2027" Aerial Show Engine */
 window.NY2027 = window.NY2027 || {};
 
 (function (ns) {
@@ -36,6 +36,12 @@ window.NY2027 = window.NY2027 || {};
 
   const BURST_STYLES = ['chrysanthemum', 'willow', 'ring', 'double', 'palm', 'spiral'];
 
+  const SHOW_PRESETS = {
+    calm: { intervalMs: 2400, burstStyle: 'willow', paletteKey: 'gold', density: 0.9 },
+    party: { intervalMs: 1450, burstStyle: 'random', paletteKey: 'mix', density: 1.05 },
+    finale: { intervalMs: 780, burstStyle: 'random', paletteKey: 'mix', density: 1.2 }
+  };
+
   const engine = {
     canvas: null,
     ctx: null,
@@ -46,18 +52,21 @@ window.NY2027 = window.NY2027 || {};
     shootingStars: [],
     rockets: [],
     particles: [],
+    lanterns: [],
     rafId: null,
     lastAutoLaunch: 0,
+    lastAutoLantern: 0,
     lastShootingStar: 0,
     totalLaunched: 0,
+    totalLanterns: 0,
 
-    // Configurable studio options
     config: {
       paletteKey: 'mix',
       burstStyle: 'random',
+      showMode: 'party',
       density: 1.0,
       autoLaunch: true,
-      intervalMs: 1650,
+      intervalMs: 1450,
       celebrationBoost: false
     },
 
@@ -76,12 +85,34 @@ window.NY2027 = window.NY2027 || {};
         this.launch(e.clientX, e.clientY, 1.12, false);
       });
 
+      // Release a couple of ambient lanterns on start
+      if (!ns.prefersReducedMotion) {
+        this.launchLantern('', true);
+        setTimeout(() => this.launchLantern('', true), 1200);
+      }
+
       if (this.rafId) cancelAnimationFrame(this.rafId);
       this.rafId = requestAnimationFrame((t) => this.loop(t));
     },
 
+    setShowMode(mode) {
+      const preset = SHOW_PRESETS[mode];
+      if (!preset) return;
+      this.config.showMode = mode;
+      this.config.intervalMs = preset.intervalMs;
+      this.config.burstStyle = preset.burstStyle;
+      this.config.paletteKey = preset.paletteKey;
+      this.config.density = preset.density;
+      if (mode === 'finale') {
+        this.launchChoreographedFinale();
+      } else if (mode === 'calm') {
+        this.launchLantern('', true);
+        this.launchLantern('', true);
+      }
+    },
+
     maxParticles() {
-      const base = ns.isMobile() ? 460 : 980;
+      const base = ns.isMobile() ? 520 : 1100;
       return Math.floor(base * Math.max(0.6, Math.min(1.5, this.config.density)));
     },
 
@@ -129,7 +160,7 @@ window.NY2027 = window.NY2027 || {};
     incrementCounter() {
       this.totalLaunched += 1;
       if (typeof this.onCountChange === 'function') {
-        this.onCountChange(this.totalLaunched);
+        this.onCountChange(this.totalLaunched, this.totalLanterns);
       }
     },
 
@@ -170,6 +201,92 @@ window.NY2027 = window.NY2027 || {};
           this.launch(x, y, 0.96 + Math.random() * 0.34, i > 1);
         }, i * delayMs);
       }
+    },
+
+    launchChoreographedFinale() {
+      const count = ns.isMobile() ? 5 : 9;
+      for (let i = 0; i < count; i++) {
+        const ratio = count > 1 ? i / (count - 1) : 0.5;
+        setTimeout(() => {
+          this.launch(this.width * (0.1 + ratio * 0.8), this.height * (0.18 + Math.sin(ratio * Math.PI) * 0.08), 1.18, i > 2);
+        }, i * 140);
+      }
+      setTimeout(() => this.launchTextBurst('2027'), count * 140 + 260);
+    },
+
+    launchLantern(label = '', ambient = false) {
+      const maxLanterns = ns.isMobile() ? 10 : 18;
+      if (this.lanterns.length >= maxLanterns) this.lanterns.shift();
+
+      const scale = ambient ? 0.65 + Math.random() * 0.35 : 0.98 + Math.random() * 0.2;
+      this.lanterns.push({
+        x: this.width * (0.12 + Math.random() * 0.76),
+        y: this.height + 24,
+        vy: (ambient ? 0.42 : 0.68) + Math.random() * 0.25,
+        swayAmp: 0.35 + Math.random() * 0.45,
+        swaySpeed: 0.001 + Math.random() * 0.001,
+        phase: Math.random() * Math.PI * 2,
+        scale,
+        alpha: ambient ? 0.55 + Math.random() * 0.25 : 0.95,
+        label: String(label || '').trim().slice(0, 18),
+        flickerPhase: Math.random() * Math.PI * 2
+      });
+
+      if (!ambient) {
+        this.totalLanterns += 1;
+        if (typeof this.onCountChange === 'function') {
+          this.onCountChange(this.totalLaunched, this.totalLanterns);
+        }
+      }
+    },
+
+    launchTextBurst(text = '2027') {
+      const off = document.createElement('canvas');
+      const w = ns.isMobile() ? 260 : 420;
+      const h = ns.isMobile() ? 90 : 130;
+      off.width = w;
+      off.height = h;
+      const oc = off.getContext('2d');
+      oc.fillStyle = '#fff';
+      oc.textAlign = 'center';
+      oc.textBaseline = 'middle';
+      oc.font = `700 ${ns.isMobile() ? 66 : 104}px Georgia, serif`;
+      oc.fillText(text, w / 2, h / 2);
+
+      const img = oc.getImageData(0, 0, w, h).data;
+      const step = ns.isMobile() ? 6 : 7;
+      const cx = this.width * 0.5;
+      const cy = this.height * (ns.isMobile() ? 0.24 : 0.22);
+      const colors = ['#f5d061', '#fff8dc', '#38bdf8'];
+      let spawned = 0;
+
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          const alpha = img[(y * w + x) * 4 + 3];
+          if (alpha > 150) {
+            const px = cx + (x - w / 2) * (ns.isMobile() ? 0.92 : 1.08);
+            const py = cy + (y - h / 2) * (ns.isMobile() ? 0.92 : 1.08);
+            this.particles.push({
+              x: px,
+              y: py,
+              px,
+              py,
+              vx: (Math.random() - 0.5) * 0.45,
+              vy: (Math.random() - 0.5) * 0.35 - 0.15,
+              color: colors[spawned % colors.length],
+              size: ns.isMobile() ? 2.1 : 2.5,
+              alpha: 1,
+              decay: 0.0055 + Math.random() * 0.003,
+              gravity: 0.014,
+              shimmer: true,
+              drag: 0.985
+            });
+            spawned += 1;
+          }
+        }
+      }
+      this.incrementCounter();
+      if (ns.audio) ns.audio.playBurst(1.1);
     },
 
     spawnParticle(x, y, vx, vy, color, size, decay, gravity, shimmer, drag = 0.968) {
@@ -228,7 +345,6 @@ window.NY2027 = window.NY2027 || {};
           this.spawnParticle(x, y, Math.cos(a) * spd, Math.sin(a) * spd, palette[i % palette.length], 1.75, 0.011, 0.032, true, 0.971);
         }
       } else {
-        // Chrysanthemum default
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
           const spd = (1.3 + Math.pow(Math.random(), 0.72) * 5.2) * scale;
@@ -236,7 +352,6 @@ window.NY2027 = window.NY2027 || {};
         }
       }
 
-      // Luminous center core
       const core = Math.min(12, Math.max(0, cap - this.particles.length));
       for (let j = 0; j < core; j++) {
         const a = Math.random() * Math.PI * 2;
@@ -272,6 +387,65 @@ window.NY2027 = window.NY2027 || {};
       }
     },
 
+    drawLanterns(time) {
+      const ctx = this.ctx;
+      for (let i = this.lanterns.length - 1; i >= 0; i--) {
+        const l = this.lanterns[i];
+        l.y -= l.vy;
+        l.x += Math.sin(time * l.swaySpeed + l.phase) * l.swayAmp;
+
+        const flicker = 0.88 + 0.12 * Math.sin(time * 0.012 + l.flickerPhase);
+        const w = 18 * l.scale;
+        const h = 24 * l.scale;
+
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.globalAlpha = l.alpha * Math.min(1, Math.max(0, l.y / 90));
+
+        // Soft warm aura
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 34 * l.scale);
+        glow.addColorStop(0, `rgba(255, 214, 102, ${0.42 * flicker})`);
+        glow.addColorStop(0.5, `rgba(245, 158, 11, ${0.14 * flicker})`);
+        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 34 * l.scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Paper lantern body
+        const bodyGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+        bodyGrad.addColorStop(0, '#fde68a');
+        bodyGrad.addColorStop(0.55, '#f59e0b');
+        bodyGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.42, -h * 0.48);
+        ctx.quadraticCurveTo(w * 0.65, -h * 0.25, w * 0.34, h * 0.46);
+        ctx.lineTo(-w * 0.34, h * 0.46);
+        ctx.quadraticCurveTo(-w * 0.65, -h * 0.25, -w * 0.42, -h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner flame highlight
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.arc(0, h * 0.22, 3.2 * l.scale * flicker, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Optional name tag
+        if (l.label) {
+          ctx.font = `600 ${Math.round(11 * l.scale)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(255, 248, 220, 0.92)';
+          ctx.fillText(l.label, 0, h * 0.85);
+        }
+
+        ctx.restore();
+
+        if (l.y < -60) this.lanterns.splice(i, 1);
+      }
+    },
+
     drawShootingStars() {
       const ctx = this.ctx;
       for (let i = this.shootingStars.length - 1; i >= 0; i--) {
@@ -299,14 +473,20 @@ window.NY2027 = window.NY2027 || {};
 
     loop(time) {
       const ctx = this.ctx;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = ns.prefersReducedMotion ? 'rgba(4, 6, 13, 0.94)' : 'rgba(4, 6, 13, 0.21)';
+      if (isLight) {
+        ctx.fillStyle = ns.prefersReducedMotion ? 'rgba(247, 244, 236, 0.96)' : 'rgba(247, 244, 236, 0.28)';
+      } else {
+        ctx.fillStyle = ns.prefersReducedMotion ? 'rgba(4, 6, 13, 0.94)' : 'rgba(4, 6, 13, 0.22)';
+      }
       ctx.fillRect(0, 0, this.width, this.height);
 
-      this.drawStars(time);
+      if (!isLight) this.drawStars(time);
       this.drawShootingStars();
+      this.drawLanterns(time);
 
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
 
       // Rockets
       for (let i = this.rockets.length - 1; i >= 0; i--) {
@@ -324,14 +504,14 @@ window.NY2027 = window.NY2027 || {};
           for (let k = 1; k < r.trail.length; k++) {
             ctx.lineTo(r.trail[k].x, r.trail[k].y);
           }
-          ctx.strokeStyle = r.palette[0];
+          ctx.strokeStyle = isLight ? '#9a6b08' : r.palette[0];
           ctx.lineWidth = 2;
           ctx.globalAlpha = 0.72;
           ctx.stroke();
         }
 
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#fff8dc';
+        ctx.fillStyle = isLight ? '#9a6b08' : '#fff8dc';
         ctx.beginPath();
         ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
@@ -361,7 +541,7 @@ window.NY2027 = window.NY2027 || {};
 
         const twinkle = p.shimmer && Math.random() > 0.72 ? 0.42 : 1;
         ctx.globalAlpha = Math.max(0, p.alpha * twinkle);
-        ctx.strokeStyle = p.color;
+        ctx.strokeStyle = isLight && p.color === '#fffdf0' ? '#b8860b' : p.color;
         ctx.lineWidth = p.size;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -369,7 +549,7 @@ window.NY2027 = window.NY2027 || {};
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
 
-        if (p.size >= 1.9 && p.alpha > 0.35) {
+        if (!isLight && p.size >= 1.9 && p.alpha > 0.35) {
           ctx.fillStyle = '#fffdf2';
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 0.48, 0, Math.PI * 2);
@@ -382,10 +562,10 @@ window.NY2027 = window.NY2027 || {};
 
       if (!ns.prefersReducedMotion && this.config.autoLaunch) {
         const activeInterval = this.config.celebrationBoost
-          ? Math.max(700, this.config.intervalMs * 0.68)
+          ? Math.max(680, this.config.intervalMs * 0.74)
           : this.config.intervalMs;
 
-        if (time - this.lastAutoLaunch > activeInterval && this.rockets.length < 6) {
+        if (time - this.lastAutoLaunch > activeInterval && this.rockets.length < 7) {
           this.lastAutoLaunch = time;
           this.launch(
             this.width * (0.1 + Math.random() * 0.8),
@@ -393,16 +573,11 @@ window.NY2027 = window.NY2027 || {};
             this.config.celebrationBoost ? 1.05 + Math.random() * 0.28 : 0.96,
             true
           );
-          if (this.config.celebrationBoost && Math.random() > 0.55) {
-            setTimeout(() => {
-              this.launch(
-                this.width * (0.15 + Math.random() * 0.7),
-                this.height * (0.14 + Math.random() * 0.36),
-                0.92,
-                true
-              );
-            }, 260);
-          }
+        }
+
+        if (time - this.lastAutoLantern > 7500) {
+          this.lastAutoLantern = time;
+          this.launchLantern('', true);
         }
 
         if (time - this.lastShootingStar > 6800 && Math.random() > 0.4) {

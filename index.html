@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Happy New Year 2027 — Midnight Luxury Edition</title>
-  <meta name="description" content="Rayakan Tahun Baru 2027 dengan kembang api interaktif 6 gaya, studio kartu harapan PNG (Landscape & Story), asisten ide personalisasi, dinding harapan, pelacak resolusi, kapsul waktu, dan jam dunia real-time." />
+  <meta name="description" content="Rayakan Tahun Baru 2027 dengan kembang api interaktif, lentera harapan, kartu ucapan 2027, dinding doa, resolusi tahunan, kapsul waktu, dan jam dunia." />
   <meta name="theme-color" content="#04060d" />
   <meta name="color-scheme" content="dark light" />
   <meta name="robots" content="index, follow" />
@@ -145,7 +145,7 @@
       </div>
 
       <!-- Breadcrumb Navigation Bar -->
-      <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+      <nav class="breadcrumb-bar" aria-label="Lokasi halaman">
         <ol class="breadcrumb-list">
           <li><a href="#top">Beranda</a></li>
           <li class="breadcrumb-sep" aria-hidden="true">›</li>
@@ -216,13 +216,9 @@
             </svg>
             Buat Kartu Harapan
           </a>
-          <button type="button" id="grand-finale-btn" class="btn btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            Grand Finale
-          </button>
-          <a href="#resolusi" class="btn btn-ghost">Pelacak Resolusi</a>
+          <button type="button" id="burst-2027-btn" class="btn btn-secondary">Nyalakan "2027"</button>
+          <button type="button" id="release-lantern-btn" class="btn btn-ghost">Lepas Lentera</button>
+          <button type="button" id="grand-finale-btn" class="btn btn-ghost">Grand Finale</button>
         </div>
 
         <div class="interaction-hint">
@@ -233,14 +229,15 @@
         </div>
 
         <div class="hero-stats-strip">
-          <div class="hero-stat-item">Kembang api diluncurkan: <strong id="hero-fireworks-count">0</strong></div>
+          <div class="hero-stat-item">Kembang api: <strong id="hero-fireworks-count">0</strong></div>
+          <div class="hero-stat-item">Lentera terbang: <strong id="hero-lanterns-count">0</strong></div>
           <div class="hero-stat-item">Harapan di dinding: <strong id="hero-wishes-count">0</strong></div>
           <div class="hero-stat-item">Resolusi selesai: <strong id="hero-goals-stat">0/0</strong></div>
         </div>
       </section>
 
       <!-- 2. Fireworks Control Studio -->
-      <section id="studio-kembang-api" class="section-block reveal cv-auto" aria-labelledby="studio-heading">
+      <section id="studio-kembang-api" class="section-block reveal" aria-labelledby="studio-heading">
         <div class="section-header">
           <span class="section-eyebrow">Studio Kembang Api</span>
           <h2 class="section-title" id="studio-heading">Atur Koreografi Langit Malam</h2>
@@ -309,25 +306,41 @@
             </div>
           </div>
 
-          <div style="display:flex;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--glass-border-subtle);">
-            <button type="button" id="studio-salvo-btn" class="btn btn-secondary btn-sm">Uji Salvo Sekarang</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--glass-border-subtle);">
+            <div class="chip-group" role="group" aria-label="Mode pertunjukan kembang api">
+              <button type="button" class="chip-btn" data-show-mode="calm">Malam Tenang</button>
+              <button type="button" class="chip-btn active" data-show-mode="party">Pesta Puncak</button>
+              <button type="button" class="chip-btn" data-show-mode="finale">Grand Finale</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="studio-2027-btn" class="btn btn-primary btn-sm">Nyalakan "2027"</button>
+              <button type="button" id="studio-salvo-btn" class="btn btn-secondary btn-sm">Salvo 4×</button>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- 3. Interactive Wish Card Generator Studio -->
-      <section id="kartu-harapan" class="section-block reveal cv-auto" aria-labelledby="wish-heading">
+      <section id="kartu-harapan" class="section-block reveal" aria-labelledby="wish-heading">
         <div class="section-header">
           <span class="section-eyebrow">Kartu Ucapan Studio</span>
           <h2 class="section-title" id="wish-heading">Buat &amp; Unduh Kartu Harapan 2027</h2>
           <p class="section-desc">
-            Desain kartu eksklusif dalam format Landscape (1200×675) atau Instagram Story (1080×1920), lengkap dengan asisten ide personalisasi offline.
+            Desain kartu ucapan eksklusif dalam format Landscape (1200×675) atau Instagram Story (1080×1920) siap bagikan ke orang tersayang.
           </p>
         </div>
 
         <div class="wish-layout">
           <div class="glass-panel interactive-surface">
             <form id="wish-form" novalidate>
+              <div class="form-group">
+                <span class="form-label">Pilih Tahun Kartu Harapan</span>
+                <div class="chip-group" role="radiogroup" aria-label="Pilih tahun kartu harapan">
+                  <button type="button" class="chip-btn active" data-wish-year="2027" role="radio" aria-checked="true">Tahun Ini · 2027</button>
+                  <button type="button" class="chip-btn cyan" data-wish-year="2028" role="radio" aria-checked="false">Tahun Depan · 2028</button>
+                </div>
+              </div>
+
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label" for="wish-name">
@@ -365,7 +378,7 @@
               <!-- Smart Offline Personalization Assistant -->
               <aside class="assistant-box" id="assistant-box" aria-label="Asisten ide dan personalisasi ucapan">
                 <div class="assistant-head">
-                  <span class="assistant-title">Asisten Ide 2027</span>
+                  <span class="assistant-title">Inspirasi Ucapan</span>
                   <div class="chip-group">
                     <button type="button" class="chip-btn cyan active" data-assistant-tone="hangat" style="padding:3px 10px;font-size:0.72rem;">Hangat</button>
                     <button type="button" class="chip-btn cyan" data-assistant-tone="ambisius" style="padding:3px 10px;font-size:0.72rem;">Ambisius</button>
@@ -423,8 +436,8 @@
               <svg class="card-corner corner-bl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 24V2h22M2 8h6M8 2v6" /></svg>
 
               <div class="wish-card-top">
-                <span class="wish-card-eyebrow">Happy New Year</span>
-                <span class="wish-card-year">2027</span>
+                <span class="wish-card-eyebrow" id="preview-eyebrow">Happy New Year</span>
+                <span class="wish-card-year" id="preview-year">2027</span>
               </div>
 
               <div class="wish-card-body">
@@ -454,7 +467,7 @@
       </section>
 
       <!-- 4. Interactive Wish Wall -->
-      <section id="dinding-harapan" class="section-block reveal cv-auto" aria-labelledby="wall-heading">
+      <section id="dinding-harapan" class="section-block reveal" aria-labelledby="wall-heading">
         <div class="section-header">
           <span class="section-eyebrow">Dinding Harapan</span>
           <h2 class="section-title" id="wall-heading">Koleksi Doa &amp; Semangat 2027</h2>
@@ -465,7 +478,12 @@
 
         <div class="glass-panel interactive-surface">
           <div class="wall-toolbar">
-            <div class="chip-group">
+            <div class="chip-group" role="group" aria-label="Filter tahun harapan">
+              <button type="button" class="chip-btn cyan active" data-wall-year="Semua">Semua Tahun</button>
+              <button type="button" class="chip-btn cyan" data-wall-year="2027">2027</button>
+              <button type="button" class="chip-btn cyan" data-wall-year="2028">2028</button>
+            </div>
+            <div class="chip-group" role="group" aria-label="Filter kategori harapan">
               <button type="button" class="chip-btn active" data-wall-filter="Semua">Semua</button>
               <button type="button" class="chip-btn" data-wall-filter="Impian">Impian</button>
               <button type="button" class="chip-btn" data-wall-filter="Karier">Karier</button>
@@ -480,7 +498,7 @@
       </section>
 
       <!-- 5. Resolutions Tracker & Time Capsule -->
-      <section id="resolusi" class="section-block reveal cv-auto" aria-labelledby="goals-heading">
+      <section id="resolusi" class="section-block reveal" aria-labelledby="goals-heading">
         <div class="section-header">
           <span class="section-eyebrow">Refleksi &amp; Rencana</span>
           <h2 class="section-title" id="goals-heading">Pelacak Resolusi &amp; Kapsul Waktu</h2>
@@ -544,54 +562,27 @@
       </section>
 
       <!-- 6. Global Multi-Timezone New Year Board -->
-      <section id="jam-dunia" class="section-block reveal cv-auto" aria-labelledby="clocks-heading">
+      <section id="jam-dunia" class="section-block reveal" aria-labelledby="clocks-heading">
         <div class="section-header">
           <span class="section-eyebrow">Live Timezones</span>
           <h2 class="section-title" id="clocks-heading">Pergantian Tahun di Dunia</h2>
           <p class="section-desc">
-            Pantau waktu real-time di 8 zona waktu utama dari Indonesia hingga Amerika tanpa bergantung pada API eksternal.
+            Pantau momen pergantian tahun secara langsung di 8 kota besar dunia.
           </p>
         </div>
 
         <div class="clocks-grid interactive-surface" id="world-clocks-grid"></div>
       </section>
-
-      <!-- 7. Optimized Visual Preview (WebP + srcset + lazy loading) -->
-      <section class="section-block reveal cv-auto" aria-labelledby="preview-heading">
-        <div class="section-header">
-          <span class="section-eyebrow">Bagikan Momen</span>
-          <h2 class="section-title" id="preview-heading">Pratinjau Kartu Berbagi Sosial</h2>
-          <p class="section-desc">
-            Gambar Open Graph teroptimasi dalam format WebP responsif dengan lazy loading untuk pemuatan cepat di semua ukuran layar.
-          </p>
-        </div>
-        <figure class="showcase-figure interactive-surface">
-          <picture>
-            <source type="image/webp" srcset="./assets/og-preview-640.webp 640w, ./assets/og-preview-1200.webp 1200w" sizes="(max-width: 768px) 100vw, 760px" />
-            <img src="./assets/og-preview.png" alt="Pratinjau kartu berbagi sosial Happy New Year 2027 edisi Midnight Luxury dengan ornamen bintang emas dan kembang api" width="1200" height="630" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption class="showcase-caption">
-            Tampilan otomatis saat link dibagikan ke WhatsApp, X, atau media sosial lainnya.
-          </figcaption>
-        </figure>
-      </section>
     </main>
 
-    <!-- Footer with Backup, Diagnostics & PWA Install -->
+    <!-- Footer -->
     <footer>
-      <p>Dirancang dengan tema <strong class="text-gold">Midnight Luxury</strong> · PWA Offline-Ready · HTTPS &amp; CSP Enabled.</p>
+      <p>Selamat Tahun Baru <strong class="text-gold">2027</strong> · Semoga tahun ini penuh cahaya, kesehatan, dan kebahagiaan.</p>
       <div class="footer-actions">
         <button type="button" class="btn btn-primary btn-sm hidden" id="pwa-install-btn">Pasang Aplikasi</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="backup-export-btn">Backup JSON</button>
-        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-          <span>Pulihkan</span>
-          <input type="file" id="backup-import-input" accept="application/json" class="sr-only" aria-label="Pilih file cadangan JSON" />
-        </label>
-        <button type="button" class="btn btn-ghost btn-sm" id="open-diagnostics-btn">Performa &amp; Feedback</button>
         <button type="button" class="btn btn-ghost btn-sm" id="mode-toggle-btn">
-          <span id="mode-toggle-label">Simulasi Hitung Mundur 15s</span>
+          <span id="mode-toggle-label">Putar Ulang Hitung Mundur 15s</span>
         </button>
-        <button type="button" class="btn btn-danger-ghost btn-sm" id="reset-data-btn">Reset Data Lokal</button>
       </div>
     </footer>
   </div>
@@ -657,34 +648,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Diagnostics (Core Web Vitals) & Usability Feedback Modal -->
-  <div class="modal-backdrop" id="diagnostics-modal" role="dialog" aria-modal="true" aria-labelledby="diagnostics-title">
-    <div class="modal-box">
-      <div class="panel-title-row" style="margin-bottom:8px;">
-        <h3 class="panel-title" id="diagnostics-title">Core Web Vitals &amp; Feedback</h3>
-        <button type="button" class="icon-btn" id="close-diagnostics-btn" aria-label="Tutup dialog performa">×</button>
-      </div>
-      <p class="panel-subtitle">Pantauan performa lokal real-time &amp; uji pengalaman pengguna (usability feedback).</p>
-
-      <div class="metrics-grid">
-        <div class="metric-tile">
-          <div class="metric-label">LCP</div>
-          <div class="metric-value" id="metric-lcp">Menunggu...</div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-label">CLS</div>
-          <div class="metric-value" id="metric-cls">0.000</div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-label">INP</div>
-          <div class="metric-value" id="metric-inp">Interaksi...</div>
-        </div>
-        <div class="metric-tile">
-          <div class="metric-label">Error Runtime</div>
-          <div class="metric-value" id="metric-errors">0</div>
-        </div>
-      </div>
 
       <form id="feedback-form" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--glass-border-subtle);">
         <label class="form-label" for="feedback-text">Seberapa mudah situs ini digunakan?</label>

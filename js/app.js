@@ -46,7 +46,7 @@ window.NY2027 = window.NY2027 || {};
         const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         ns.storage.set('ny2027_theme_mode', next);
         applyTheme(next);
-        ns.toast(next === 'light' ? 'Mode terang (Champagne Daylight) aktif.' : 'Mode gelap (Midnight Luxury) aktif.');
+        ns.toast(next === 'light' ? 'Nuansa terang aktif.' : 'Nuansa malam aktif.');
         if (ns.telemetry) ns.telemetry.track('theme_toggle_' + next);
       });
     }
@@ -199,9 +199,44 @@ window.NY2027 = window.NY2027 || {};
 
   function initFireworksControls() {
     const fwCountEl = document.getElementById('hero-fireworks-count');
-    ns.fireworks.onCountChange = (count) => {
+    const lanternCountEl = document.getElementById('hero-lanterns-count');
+    ns.fireworks.onCountChange = (count, lanterns) => {
       if (fwCountEl) fwCountEl.textContent = String(count);
+      if (lanternCountEl && typeof lanterns === 'number') lanternCountEl.textContent = String(lanterns);
     };
+
+    const burst2027Btn = document.getElementById('burst-2027-btn');
+    const studio2027Btn = document.getElementById('studio-2027-btn');
+    const lanternBtn = document.getElementById('release-lantern-btn');
+    const trigger2027 = () => {
+      ns.fireworks.launchTextBurst('2027');
+      if (ns.audio) ns.audio.playChime();
+      ns.toast('Selamat Tahun Baru 2027!');
+    };
+    if (burst2027Btn) burst2027Btn.addEventListener('click', trigger2027);
+    if (studio2027Btn) studio2027Btn.addEventListener('click', trigger2027);
+    if (lanternBtn) {
+      lanternBtn.addEventListener('click', () => {
+        const nameInput = document.getElementById('wish-name');
+        const label = nameInput && nameInput.value.trim() ? nameInput.value.trim() : '';
+        ns.fireworks.launchLantern(label, false);
+        ns.toast('Lentera harapanmu terbang ke langit 2027.');
+      });
+    }
+
+    document.querySelectorAll('[data-show-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-show-mode') || 'party';
+        ns.fireworks.setShowMode(mode);
+        document.querySelectorAll('[data-show-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        const msg = mode === 'calm'
+          ? 'Mode Malam Tenang: lentera & willow emas.'
+          : mode === 'finale'
+          ? 'Grand Finale 2027 dimulai!'
+          : 'Mode Pesta Puncak aktif!';
+        ns.toast(msg);
+      });
+    });
 
     const burstBtn = document.getElementById('burst-btn');
     const finaleBtn = document.getElementById('grand-finale-btn');
@@ -216,7 +251,7 @@ window.NY2027 = window.NY2027 || {};
     if (studioSalvoBtn) studioSalvoBtn.addEventListener('click', () => ns.fireworks.launchSalvo(4, 170));
     if (finaleBtn) {
       finaleBtn.addEventListener('click', () => {
-        ns.fireworks.launchSalvo(ns.isMobile() ? 6 : 9, 160);
+        ns.fireworks.launchChoreographedFinale();
         ns.toast('Grand Finale meluncur ke langit 2027!');
         if (ns.telemetry) ns.telemetry.track('grand_finale');
       });

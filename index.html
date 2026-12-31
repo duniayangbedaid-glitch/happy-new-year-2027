@@ -135,10 +135,10 @@
             <span>Salvo</span>
           </button>
           <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="20" y2="17" />
+            <svg class="hamburger-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line class="hamburger-line hamburger-line-top" x1="4" y1="7" x2="20" y2="7" />
+              <line class="hamburger-line hamburger-line-mid" x1="4" y1="12" x2="20" y2="12" />
+              <line class="hamburger-line hamburger-line-bottom" x1="4" y1="17" x2="20" y2="17" />
             </svg>
           </button>
         </div>
@@ -154,13 +154,18 @@
         <span class="theme-pill-label" id="theme-mode-label">Mode Gelap</span>
       </nav>
 
-      <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+      <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Menu navigasi" aria-hidden="true">
+        <a href="#top" class="nav-link">Beranda</a>
         <a href="#studio-kembang-api" class="nav-link">Studio Kembang Api</a>
         <a href="#kartu-harapan" class="nav-link">Kartu Ucapan PNG</a>
         <a href="#dinding-harapan" class="nav-link">Dinding Harapan</a>
         <a href="#resolusi" class="nav-link">Resolusi &amp; Kapsul Waktu</a>
         <a href="#jam-dunia" class="nav-link">Jam Dunia 2027</a>
-      </div>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <button type="button" class="nav-link mobile-nav-action" data-nav-action="burst-btn">Luncurkan Salvo Kembang Api</button>
+        <button type="button" class="nav-link mobile-nav-action" data-nav-action="theme-toggle-btn">Ganti Mode Terang / Gelap</button>
+        <button type="button" class="nav-link mobile-nav-action" data-nav-action="shortcuts-btn">Pintasan Keyboard</button>
+      </nav>
     </header>
 
     <main id="main-content">

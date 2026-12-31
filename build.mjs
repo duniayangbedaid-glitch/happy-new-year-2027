@@ -97,6 +97,37 @@ html = html.replace(
 );
 fs.writeFileSync(path.join(DIST, 'index.html'), html, 'utf8');
 
+// Subpages per menu endpoint, referencing the same bundled assets one level up
+const PAGE_DIRS = [
+  'studio-kembang-api',
+  'kartu-ucapan',
+  'dinding-harapan',
+  'resolusi-kapsul-waktu',
+  'jam-dunia'
+];
+for (const dir of PAGE_DIRS) {
+  const srcPage = path.join(ROOT, dir, 'index.html');
+  if (!fs.existsSync(srcPage)) continue;
+  let page = fs.readFileSync(srcPage, 'utf8');
+  page = page.replace(
+    /<!-- Modular Stylesheets -->[\s\S]*?<link rel="stylesheet" href="\.\.\/css\/sections\.css" \/>/,
+    `<!-- Bundled & Minified Stylesheet -->\n  <link rel="stylesheet" href="../assets/${cssOutName}" />`
+  );
+  page = page.replace(
+    /<!-- Modular JavaScript Bundles -->[\s\S]*?<script src="\.\.\/js\/app\.js"><\/script>/,
+    `<!-- Bundled JavaScript -->\n  <script src="../assets/${jsOutName}" defer></script>`
+  );
+  fs.mkdirSync(path.join(DIST, dir), { recursive: true });
+  fs.writeFileSync(path.join(DIST, dir, 'index.html'), page, 'utf8');
+}
+
+// Legacy anchor redirect script (loaded early on the home page)
+const legacyRedirect = path.join(ROOT, 'js', 'legacy-redirect.js');
+if (fs.existsSync(legacyRedirect)) {
+  fs.mkdirSync(path.join(DIST, 'js'), { recursive: true });
+  fs.copyFileSync(legacyRedirect, path.join(DIST, 'js', 'legacy-redirect.js'));
+}
+
 // Copy static assets and media
 for (const file of STATIC_FILES) {
   const src = path.join(ROOT, file);
